@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en" data-title-en="Finish the joke · Paolo Barucca" data-title-it="Finisci la battuta · Paolo Barucca">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Finish the joke · Paolo Barucca</title>
+  <script>
+    try {
+      var q = new URLSearchParams(location.search).get('lang');
+      if (q === 'it' || q === 'en') localStorage.setItem('lang', q);
+      var l = localStorage.getItem('lang') || ((navigator.language || '').slice(0, 2) === 'it' ? 'it' : 'en');
+      document.documentElement.dataset.lang = l;
+    } catch (e) {}
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Source+Serif+4:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="lang.js" defer></script>
+  <style>
+    .game { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 1.4rem 1.4rem 1.2rem; margin-top: 1.6rem; }
+    .game .meta { display: flex; justify-content: space-between; align-items: center; gap: .6rem; flex-wrap: wrap; }
+    .game .meta .count { color: var(--muted); font-size: .85rem; }
+    .premise { font-family: "Source Serif 4", Georgia, serif; font-size: 1.45rem; line-height: 1.4; margin: .8rem 0 1rem; padding-left: 1rem; border-left: 3px solid var(--accent); min-height: 4.2rem; }
+    .premise .dots { color: var(--accent); }
+    .game textarea { min-height: 5.5rem; resize: vertical; font-size: 1.05rem; }
+    .row { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .9rem; align-items: center; }
+    .row button { justify-self: auto; }
+    button.ghost { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+    button.ghost:hover { background: var(--accent); color: #fff; }
+    button:disabled { opacity: .45; cursor: default; }
+    .chars { color: var(--muted); font-size: .85rem; margin-left: auto; }
+    .flash { color: var(--accent); font-size: .9rem; min-height: 1.4rem; margin: .5rem 0 0; }
+    .tip { color: var(--muted); font-size: .92rem; margin: .9rem 0 0; }
+    .tip b { color: var(--text); font-weight: 600; }
+    .cats { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .4rem; }
+    .cats label { font-weight: 400; font-size: .85rem; display: inline-flex; align-items: center; gap: .3rem; border: 1px solid var(--border); border-radius: 999px; padding: .1rem .7rem; cursor: pointer; }
+    .cats input { width: auto; margin: 0; accent-color: var(--accent); }
+    ol.saved { padding-left: 1.2rem; }
+    ol.saved li { padding: .6rem 0; border-bottom: 1px solid var(--border); }
+    ol.saved .p { color: var(--muted); font-size: .92rem; }
+    ol.saved .pl { font-family: "Source Serif 4", Georgia, serif; font-size: 1.1rem; }
+    ol.saved .del { background: none; color: var(--muted); padding: 0 .3rem; font-size: .85rem; font-weight: 400; text-decoration: underline; }
+    .empty { color: var(--muted); font-style: italic; }
+    .show { margin-top: 2.4rem; }
+    .show .card h3 { margin-bottom: .2rem; }
+    .show .card p { margin: .35rem 0 0; }
+    .show .when { color: var(--text); font-weight: 600; }
+  </style>
+</head>
+<body>
+<header class="site">
+  <nav class="nav">
+    <a class="name" href="index.html">Paolo Barucca</a>
+    <a href="research.html"><span class="en">Research</span><span class="it">Ricerca</span></a>
+    <a href="teaching.html"><span class="en">Teaching</span><span class="it">Didattica</span></a>
+    <a href="outreach.html"><span class="en">Outreach</span><span class="it">Divulgazione</span></a>
+    <a href="consultancy.html"><span class="en">Consultancy</span><span class="it">Consulenza</span></a>
+    <a href="comedy.html" aria-current="page">Comedy</a>
+    <a href="writing.html"><span class="en">Writing</span><span class="it">Scrittura</span></a>
+    <button class="lang" type="button">IT</button>
+  </nav>
+</header>
+
+<main>
+  <p class="sub"><a href="comedy.html">← Comedy</a></p>
+  <h1><span class="en">Finish the joke</span><span class="it">Finisci la battuta</span></h1>
+  <p class="lead"><span class="en">I give you the setup, you write the punchline. Science, migration and the eternal war between Rome and London.</span><span class="it">Io ti do l’attacco, tu scrivi la chiusa. Scienza, emigrazione e l’eterna guerra tra Roma e Londra.</span></p>
+
+  <section class="game" aria-live="polite">
+    <div class="meta">
+      <div class="cats" id="cats"></div>
+      <span class="count" id="count"></span>
+    </div>
+    <p class="premise" id="premise"></p>
+    <label for="punch" class="en">Your punchline</label><label for="punch" class="it">La tua battuta</label>
+    <textarea id="punch" maxlength="280"></textarea>
+    <div class="row">
+      <button type="button" id="save"><span class="en">Save punchline</span><span class="it">Salva la battuta</span></button>
+      <button type="button" class="ghost" id="next"><span class="en">New premise</span><span class="it">Nuovo attacco</span></button>
+      <span class="chars" id="chars">0 / 280</span>
+    </div>
+    <p class="flash" id="flash"></p>
+    <p class="tip" id="tip"></p>
+  </section>
+
+  <h2><span class="en">Your punchlines</span><span class="it">Le tue battute</span></h2>
+  <p class="sub"><span class="en">Saved only in this browser. Got one that kills?</span><span class="it">Restano solo in questo browser. Ne hai una che spacca?</span> <a href="contact.html?topic=comedy"><span class="en">Send it to me</span><span class="it">Mandamela</span></a>.</p>
+  <ol class="saved" id="saved"></ol>
+  <div class="row">
+    <button type="button" class="ghost" id="copyall"><span class="en">Copy all</span><span class="it">Copia tutto</span></button>
+  </div>
+
+  <section class="show">
+    <h2><span class="en">See it done live</span><span class="it">Dal vivo</span></h2>
+    <div class="card">
+      <h3><a href="https://fixr.co/event/paolo-barucca-imposter-wip-tickets-520073460">Impostor (WIP)</a></h3>
+      <p class="when"><span class="en">Thursday 15 April 2027 · 6pm (doors 5:30pm)</span><span class="it">Giovedì 15 aprile 2027 · ore 18 (porte 17:30)</span></p>
+      <p>The Top Secret Comedy Club · 170 Drury Lane, London WC2B 5PD</p>
+      <p><span class="en">My first solo hour, as a work in progress: a Rome-born theoretical physicist on being an economic migrant in the UK. Tickets £1, donations at the door if you liked it.</span><span class="it">Il mio primo spettacolo da solista, in versione work in progress: un fisico teorico romano alle prese con la vita da migrante economico nel Regno Unito. In inglese. Biglietto £1, offerta libera all’uscita se ti è piaciuto.</span></p>
+      <p><a href="https://fixr.co/event/paolo-barucca-imposter-wip-tickets-520073460"><span class="en">Get tickets</span><span class="it">Biglietti</span></a> · <a href="https://thetopsecretcomedyclub.co.uk/events-listings/paolo-barucca-imposter-wip/"><span class="en">Club listing</span><span class="it">Scheda del club</span></a></p>
+    </div>
+  </section>
+</main>
+
+<footer>© Paolo Barucca · <a href="contact.html"><span class="en">Get in touch</span><span class="it">Contatti</span></a> · <a href="links.html">Links</a></footer>
+
+<script>
+(function () {
+  var CATS = {
+    sci: { en: 'Science', it: 'Scienza' },
+    mig: { en: 'Migrant life', it: 'Vita da migrante' },
+    rl:  { en: 'Rome vs London', it: 'Roma vs Londra' }
+  };
+  var P = [
+    ['sci', 'I’m a theoretical physicist. In practice, my job is', 'Sono un fisico teorico. In pratica, il mio lavoro è'],
+    ['sci', 'My mum tells her friends I’m a doctor. Technically that’s true, because', 'Mia madre dice alle amiche che sono dottore. Tecnicamente è vero, perché'],
+    ['sci', 'Schrödinger’s cat is alive and dead at the same time. In Rome we have the same thing:', 'Il gatto di Schrödinger è vivo e morto allo stesso tempo. A Roma abbiamo la stessa cosa:'],
+    ['sci', 'My nonna is convinced she understands quantum physics. Her theory is', 'Mia nonna è convinta di aver capito la fisica quantistica. La sua teoria è'],
+    ['sci', 'Entropy always increases. Scientists worked this out by looking at', 'L’entropia aumenta sempre. Gli scienziati l’hanno capito guardando'],
+    ['sci', 'Peer review is when three strangers', 'La peer review è quando tre sconosciuti'],
+    ['sci', 'Black holes are where the laws of physics break down. London has one too:', 'I buchi neri sono il posto dove le leggi della fisica smettono di valere. Anche Roma ne ha uno:'],
+    ['sci', 'The universe is 13.8 billion years old. That’s still younger than', 'L’universo ha 13,8 miliardi di anni. È comunque più giovane di'],
+    ['sci', 'Light travels at 300,000 kilometres per second, except', 'La luce viaggia a 300.000 chilometri al secondo, tranne'],
+    ['sci', 'Whenever I tell someone at a party I’m a physicist, they ask', 'Ogni volta che a una festa dico che sono un fisico, mi chiedono'],
+    ['sci', 'Gravity is the weakest of the four fundamental forces. Even weaker is', 'La gravità è la più debole delle quattro forze fondamentali. Ancora più debole è'],
+    ['sci', 'The Big Bang theory says everything came from nothing. Just like', 'La teoria del Big Bang dice che tutto è nato dal nulla. Proprio come'],
+    ['sci', 'I asked an AI to write my stand-up set. It', 'Ho chiesto a un’intelligenza artificiale di scrivermi il pezzo di stand-up. Lei'],
+    ['sci', 'In complexity science everything is connected. For example,', 'Nella scienza della complessità tutto è collegato. Per esempio,'],
+    ['mig', 'The Home Office asked me to prove I’m a “person of exceptional talent”. So I sent them', 'Il Ministero dell’Interno inglese mi ha chiesto di dimostrare di avere un “talento eccezionale”. Allora gli ho mandato'],
+    ['mig', 'Every migrant learns English in three stages:', 'Ogni migrante impara l’inglese in tre fasi:'],
+    ['mig', 'Impostor syndrome is feeling like a fraud. I’m a migrant with a PhD, so I feel like', 'La sindrome dell’impostore è sentirsi un truffatore. Io sono un migrante con un dottorato, quindi mi sento'],
+    ['mig', 'My London landlord calls the boiler “temperamental”. In physics we call that', 'Il mio padrone di casa a Londra dice che la caldaia è “lunatica”. In fisica questo si chiama'],
+    ['mig', 'My PhD took four years. My parents still ask', 'Il dottorato mi ha preso quattro anni. I miei ancora mi chiedono'],
+    ['mig', 'Statistically, I shouldn’t be on this stage. The probability is', 'Statisticamente non dovrei stare su questo palco. La probabilità è'],
+    ['rl', 'In England, when someone says “not bad”, it means', 'In Inghilterra, quando uno dice “not bad”, vuol dire'],
+    ['rl', 'English people apologise when you step on their foot. Romans', 'Gli inglesi chiedono scusa se gli pesti un piede. I romani'],
+    ['rl', 'I tried to explain carbonara to an English person. They', 'Ho provato a spiegare la carbonara a un inglese. Lui'],
+    ['rl', 'An Englishman, an Italian and a physicist walk into a pub.', 'Un inglese, un italiano e un fisico entrano in un pub.'],
+    ['rl', 'The difference between Rome and London is that in Rome', 'La differenza tra Roma e Londra è che a Roma'],
+    ['rl', 'In London the trains are late, but they apologise. In Rome', 'A Londra i treni sono in ritardo, ma chiedono scusa. A Roma']
+  ];
+  var TIPS = [
+    ['<b>Tip:</b> keep the twist for the very last word.', '<b>Consiglio:</b> tieni la sorpresa per l’ultima parola.'],
+    ['<b>Tip:</b> rule of three. Two normal things, then one that isn’t.', '<b>Consiglio:</b> regola del tre. Due cose normali, poi una che non lo è.'],
+    ['<b>Tip:</b> shorter is funnier. Cut every word you can.', '<b>Consiglio:</b> più è corta, più fa ridere. Taglia ogni parola che puoi.'],
+    ['<b>Tip:</b> the audience is already guessing. Go where they aren’t looking.', '<b>Consiglio:</b> il pubblico sta già indovinando. Vai dove non stanno guardando.'],
+    ['<b>Tip:</b> be specific. “A Fiat Panda” beats “a car”.', '<b>Consiglio:</b> sii specifico. “Una Panda” fa più ridere di “una macchina”.']
+  ];
+  var KEY = 'punchlines.v1';
+  var $ = function (id) { return document.getElementById(id); };
+  var root = document.documentElement;
+  var lang = function () { return root.dataset.lang === 'it' ? 'it' : 'en'; };
+  var on = { sci: true, mig: true, rl: true };
+  var deck = [], cur = -1, seen = 0, tipI = Math.floor(Math.random() * TIPS.length);
+
+  function load() { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { return mem; } }
+  function store(a) { mem = a; try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) {} }
+  var mem = [];
+
+  function shuffle() {
+    deck = P.map(function (_, i) { return i; }).filter(function (i) { return on[P[i][0]]; });
+    for (var i = deck.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = deck[i]; deck[i] = deck[j]; deck[j] = t; }
+    seen = 0;
+  }
+  function next() {
+    if (!deck.length || seen >= deck.length) shuffle();
+    if (!deck.length) { cur = -1; render(); return; }
+    cur = deck[seen++];
+    if (seen === 1 && deck.length > 1 && cur === next.last) { cur = deck[seen++]; }
+    next.last = cur;
+    $('punch').value = ''; updChars(); flash('');
+    tipI = (tipI + 1) % TIPS.length;
+    render();
+  }
+  function render() {
+    var l = lang(), k = l === 'it' ? 2 : 1;
+    var el = $('premise');
+    if (cur < 0) {
+      el.textContent = l === 'it' ? 'Scegli almeno una categoria.' : 'Pick at least one category.';
+    } else {
+      el.textContent = P[cur][k] + ' ';
+      var d = document.createElement('span'); d.className = 'dots'; d.textContent = '…'; el.appendChild(d);
+    }
+    $('count').textContent = deck.length ? (seen + ' / ' + deck.length) : '';
+    $('tip').innerHTML = TIPS[tipI][l === 'it' ? 1 : 0];
+    renderCats(); renderSaved();
+  }
+  function renderCats() {
+    var box = $('cats'), l = lang(); box.innerHTML = '';
+    Object.keys(CATS).forEach(function (c) {
+      var lab = document.createElement('label'), cb = document.createElement('input');
+      cb.type = 'checkbox'; cb.checked = on[c];
+      cb.addEventListener('change', function () { on[c] = cb.checked; shuffle(); next(); });
+      lab.appendChild(cb); lab.appendChild(document.createTextNode(CATS[c][l]));
+      box.appendChild(lab);
+    });
+  }
+  function renderSaved() {
+    var a = load(), ol = $('saved'), l = lang(); ol.innerHTML = '';
+    if (!a.length) {
+      var li = document.createElement('li'); li.className = 'empty'; li.style.listStyle = 'none';
+      li.textContent = l === 'it' ? 'Ancora niente. Il palco è tuo.' : 'Nothing yet. The stage is yours.';
+      ol.appendChild(li);
+    }
+    a.slice().reverse().forEach(function (s, ri) {
+      var idx = a.length - 1 - ri, li = document.createElement('li');
+      var p = document.createElement('div'); p.className = 'p';
+      p.textContent = (P[s.i] ? P[s.i][l === 'it' ? 2 : 1] : s.p) + '…';
+      var pl = document.createElement('div'); pl.className = 'pl'; pl.textContent = s.t;
+      var del = document.createElement('button'); del.type = 'button'; del.className = 'del';
+      del.textContent = l === 'it' ? 'elimina' : 'delete';
+      del.addEventListener('click', function () { var b = load(); b.splice(idx, 1); store(b); renderSaved(); });
+      li.appendChild(p); li.appendChild(pl); li.appendChild(del); ol.appendChild(li);
+    });
+    $('copyall').disabled = !a.length;
+  }
+  function updChars() { var n = $('punch').value.length; $('chars').textContent = n + ' / 280'; $('save').disabled = !$('punch').value.trim() || cur < 0; }
+  var ft; function flash(m) { $('flash').textContent = m; clearTimeout(ft); if (m) ft = setTimeout(function () { $('flash').textContent = ''; }, 2500); }
+
+  var CHEERS = {
+    en: ['Ba-dum-tss.', 'That’s going in the set.', 'The front row is in tears.', 'Peer reviewed and accepted.', 'Statistically significant laughter.'],
+    it: ['Ba-dum-tss.', 'Questa entra nella scaletta.', 'La prima fila sta piangendo.', 'Revisionata e accettata.', 'Risata statisticamente significativa.']
+  };
+  function save() {
+    var t = $('punch').value.trim(); if (!t || cur < 0) return;
+    var a = load(); a.push({ i: cur, p: P[cur][1], t: t, d: Date.now() }); store(a);
+    var c = CHEERS[lang()]; renderSaved();
+    $('punch').value = ''; updChars();
+    flash(c[Math.floor(Math.random() * c.length)]);
+    setTimeout(next, 900);
+  }
+  function copyAll() {
+    var l = lang(), k = l === 'it' ? 2 : 1;
+    var txt = load().map(function (s) { return (P[s.i] ? P[s.i][k] : s.p) + ' ' + s.t; }).join('\n\n');
+    var done = function () { flash(l === 'it' ? 'Copiate.' : 'Copied.'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, function () { fallback(txt); done(); });
+    else { fallback(txt); done(); }
+  }
+  function fallback(txt) { var ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e) {} ta.remove(); }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    $('punch').addEventListener('input', updChars);
+    $('punch').addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); save(); } });
+    $('save').addEventListener('click', save);
+    $('next').addEventListener('click', next);
+    $('copyall').addEventListener('click', copyAll);
+    new MutationObserver(render).observe(root, { attributes: true, attributeFilter: ['data-lang'] });
+    shuffle(); next();
+  });
+})();
+</script>
+</body>
+</html>

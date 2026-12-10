@@ -134,3 +134,10 @@ details.orig summary { cursor: pointer; }
 blockquote.incipit p { margin: 0 0 .7rem; }
 blockquote.incipit p:last-child { margin-bottom: 0; }
 .entry h3 .sub { font-family: "Inter", system-ui, sans-serif; font-weight: 400; font-size: .85rem; }
+
+/* Comedy: featured show */
+.card.feature { border-color: var(--accent); }
+.card.feature p { margin: .35rem 0 0; }
+.card .kicker { font-size: .75rem; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); font-weight: 600; margin: 0 0 .2rem; }
+.card.feature h3 { margin: 0; }
+.card .when { color: var(--text); font-size: .92rem; }
